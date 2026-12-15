@@ -1,0 +1,82 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-accounts-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiAccounts",
+  "ontologySha256": "e93fe56c34fa584f66575a2d07e3e663463430de83610bfec6b51efde0f850cc",
+  "ontologyMetadataSha256": "88fd6a357d0204ca6f651803fa35ba8ffad11822ed9e923aeb7081c3724b6e6d",
+  "sdkTreeSha256": "a5dc22afb4bbc76a226bc1de3538fec0468d959c5282bbf94b3883280b347455",
+  "fileCount": 18,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "2d1d7a32f2131b304f3adc22961560851c75f51890d63900ad122c2f3621cb9d"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "0957ca9e463836d1f6c2262c4c1aeade18365e7ff5fd266d2398cfd1252b9114"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "3c68b46a764f07716e0a6b4632d8d599db0de010db14fa4eff06ba178a51c917"
+    },
+    {
+      "path": "sdk/ontology/actions/linkAuthProvider.ts",
+      "sha256": "69c638074ea091bea43e4d7a075e8724cdc7d483813d5e82e683bc3b99d3e709"
+    },
+    {
+      "path": "sdk/ontology/actions/registerAccount.ts",
+      "sha256": "46d695df0431fced695a2d596d20394bd2306a5e0b81b601fca56fa567b99a7d"
+    },
+    {
+      "path": "sdk/ontology/actions/revokeSession.ts",
+      "sha256": "9490c220b390f93e1562b505cd37ebb445e00d1d9dc789db92f3591e3d36ba32"
+    },
+    {
+      "path": "sdk/ontology/actions/submitRecoveryRequest.ts",
+      "sha256": "cb4dbd6f3d117acf6f2016f95f6ca0ee4c0db5f905208ee2d19cb31ea827f84d"
+    },
+    {
+      "path": "sdk/ontology/actions/unlinkAuthProvider.ts",
+      "sha256": "98e3043ab56f839830e33139c895157b2fb23c64f07ad4a76bcf0c991c43e2dd"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "967ac5b15ad28ba80fea5bda6a0d866c528762a2d763c5051d779554ce9d1895"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "82f45f4a421a494a88ad0895a5bcba5f960e916441dcd33bd3f0a4c8f78e7a86"
+    },
+    {
+      "path": "sdk/ontology/objects/AccountRecoveryRequest.ts",
+      "sha256": "7fe7a1cb442e1304e115e15c22c9a0d93c2b2dba981370a304ffbfe067183b65"
+    },
+    {
+      "path": "sdk/ontology/objects/AuthMethod.ts",
+      "sha256": "fe971febf62c952904fb2a74279f03ea72f5fb7198ced870b0d12e64d9c1ff46"
+    },
+    {
+      "path": "sdk/ontology/objects/AuthProviderLink.ts",
+      "sha256": "0cb68bd08747b21a3e05d1ca2d4142a3f213b7c5d7ca342b6e2239cc4847d81e"
+    },
+    {
+      "path": "sdk/ontology/objects/ItonamiAccount.ts",
+      "sha256": "0f7a47a5f696e6c364319d68edfff5f1d136ba8c9b8df7c84be9e01df9a22b17"
+    },
+    {
+      "path": "sdk/ontology/objects/SessionRecord.ts",
+      "sha256": "390bc72123c4f33a7a6ca4e1dbd6b8a5a8e69e6005e7e8e0fc0b3c994d8115fc"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
