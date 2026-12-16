@@ -17,35 +17,38 @@ import type {
 
 export namespace SessionRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'deviceFingerprint'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'expiresTimestamp'
     | 'governanceStatus'
     | 'issuedTimestamp'
-    | 'sessionTokenHash'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sessionDurationSeconds'
+    | 'sessionRevoked'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly account: ItonamiAccount.ObjectSet;
+    readonly accountRecord: ItonamiAccount.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DeviceFingerprint'
+     *   display name: 'CreatedAt'
      */
-    readonly deviceFingerprint: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +88,27 @@ export namespace SessionRecord {
     /**
      *   property status: active
      *
-     *   display name: 'SessionTokenHash'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sessionTokenHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SessionDurationSeconds'
+     */
+    readonly sessionDurationSeconds: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SessionRevoked'
+     */
+    readonly sessionRevoked: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface SessionRecord extends $ObjectTypeDefinition {
     strictProps: SessionRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SessionRecord';
-    description: 'An authenticated session tied to an ItonamiAccount, tracking access events.';
+    description: 'An authenticated session issued to an Itonami account, tracking validity and revocation state.';
     displayName: 'Session Record';
     icon: {
       type: 'blueprint';
@@ -139,13 +160,13 @@ export interface SessionRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      account: $ObjectMetadata.Link<ItonamiAccount, true>;
+      accountRecord: $ObjectMetadata.Link<ItonamiAccount, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,15 +175,15 @@ export interface SessionRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DeviceFingerprint'
+       *   display name: 'CreatedAt'
        */
-      deviceFingerprint: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +223,27 @@ export interface SessionRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SessionTokenHash'
+       *   display name: 'OntologyVerificationState'
        */
-      sessionTokenHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SessionDurationSeconds'
+       */
+      sessionDurationSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SessionRevoked'
+       */
+      sessionRevoked: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *

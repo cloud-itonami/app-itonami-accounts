@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace revokeSession {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    deviceFingerprint: {
-      displayName: 'DeviceFingerprint';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -59,11 +59,29 @@ export namespace revokeSession {
       nullable: false;
       type: 'timestamp';
     };
-    sessionTokenHash: {
-      displayName: 'SessionTokenHash';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sessionDurationSeconds: {
+      displayName: 'SessionDurationSeconds';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    sessionRevoked: {
+      displayName: 'SessionRevoked';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'boolean';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,12 +98,12 @@ export namespace revokeSession {
   };
 
   /**
-   * Immediately invalidates an active session, forcing re-authentication.
+   * Marks a session as revoked, immediately invalidating the associated access token.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly deviceFingerprint?: ActionParam.PrimitiveType<'string'> | null;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -99,7 +117,13 @@ export namespace revokeSession {
 
     readonly issuedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly sessionTokenHash: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sessionDurationSeconds?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly sessionRevoked: ActionParam.PrimitiveType<'boolean'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace revokeSession {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Immediately invalidates an active session, forcing re-authentication.
+     * Marks a session as revoked, immediately invalidating the associated access token.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: revokeSession.Params,
@@ -124,28 +148,31 @@ export namespace revokeSession {
 }
 
 /**
- * Immediately invalidates an active session, forcing re-authentication.
+ * Marks a session as revoked, immediately invalidating the associated access token.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [deviceFingerprint]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"timestamp">} expiresTimestamp
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} issuedTimestamp
- * @param {ActionParam.PrimitiveType<"string">} sessionTokenHash
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [sessionDurationSeconds]
+ * @param {ActionParam.PrimitiveType<"boolean">} sessionRevoked
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface revokeSession extends ActionDefinition<revokeSession.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'revokeSession';
-    description: 'Immediately invalidates an active session, forcing re-authentication.';
+    description: 'Marks a session as revoked, immediately invalidating the associated access token.';
     displayName: 'Revoke Session';
     modifiedEntities: {
       SessionRecord: {

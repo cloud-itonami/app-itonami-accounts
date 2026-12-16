@@ -2,9 +2,10 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { AuthProviderLink } from './AuthProviderLink.js';
-import type { AuthMethod } from './AuthMethod.js';
-import type { AccountRecoveryRequest } from './AccountRecoveryRequest.js';
 import type { SessionRecord } from './SessionRecord.js';
+import type { AccountRecoveryRequest } from './AccountRecoveryRequest.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -21,22 +22,26 @@ import type {
 export namespace ItonamiAccount {
   export type PropertyKeys =
     | 'accountHandle'
+    | 'accountLocked'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'enrollmentTimestamp'
+    | 'enrolmentTier'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isMultiFactorEnabled'
-    | 'lastActivityTimestamp'
-    | 'lifecycleState'
+    | 'lastActiveTimestamp'
+    | 'ontologyVerificationState'
+    | 'registrationTimestamp'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly authMethods: AuthMethod.ObjectSet;
-    readonly authProviderLinks: AuthProviderLink.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly providerLinks: AuthProviderLink.ObjectSet;
     readonly recoveryRequests: AccountRecoveryRequest.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly sessions: $SingleLinkAccessor<SessionRecord>;
   }
 
@@ -47,6 +52,18 @@ export namespace ItonamiAccount {
      *   display name: 'AccountHandle'
      */
     readonly accountHandle: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'AccountLocked'
+     */
+    readonly accountLocked: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,9 +79,9 @@ export namespace ItonamiAccount {
     /**
      *   property status: active
      *
-     *   display name: 'EnrollmentTimestamp'
+     *   display name: 'EnrolmentTier'
      */
-    readonly enrollmentTimestamp: $PropType['timestamp'] | undefined;
+    readonly enrolmentTier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,21 +103,27 @@ export namespace ItonamiAccount {
     /**
      *   property status: active
      *
-     *   display name: 'IsMultiFactorEnabled'
+     *   display name: 'LastActiveTimestamp'
      */
-    readonly isMultiFactorEnabled: $PropType['boolean'] | undefined;
+    readonly lastActiveTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastActivityTimestamp'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastActivityTimestamp: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LifecycleState'
+     *   display name: 'RegistrationTimestamp'
      */
-    readonly lifecycleState: $PropType['string'] | undefined;
+    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -143,7 +166,7 @@ export interface ItonamiAccount extends $ObjectTypeDefinition {
     strictProps: ItonamiAccount.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ItonamiAccount';
-    description: 'A user account registered under the itonami.cloud platform with lifecycle state tracking.';
+    description: 'A registered user account in the Itonami identity platform, tracking lifecycle state and linked authentication methods.';
     displayName: 'Itonami Account';
     icon: {
       type: 'blueprint';
@@ -152,15 +175,16 @@ export interface ItonamiAccount extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      authMethods: $ObjectMetadata.Link<AuthMethod, true>;
-      authProviderLinks: $ObjectMetadata.Link<AuthProviderLink, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      providerLinks: $ObjectMetadata.Link<AuthProviderLink, true>;
       recoveryRequests: $ObjectMetadata.Link<AccountRecoveryRequest, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       sessions: $ObjectMetadata.Link<SessionRecord, false>;
     };
     pluralDisplayName: '';
@@ -176,6 +200,18 @@ export interface ItonamiAccount extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'AccountLocked'
+       */
+      accountLocked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -188,9 +224,9 @@ export interface ItonamiAccount extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EnrollmentTimestamp'
+       *   display name: 'EnrolmentTier'
        */
-      enrollmentTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      enrolmentTier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,21 +248,27 @@ export interface ItonamiAccount extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsMultiFactorEnabled'
+       *   display name: 'LastActiveTimestamp'
        */
-      isMultiFactorEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastActiveTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastActivityTimestamp'
+       *   display name: 'OntologyVerificationState'
        */
-      lastActivityTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LifecycleState'
+       *   display name: 'RegistrationTimestamp'
        */
-      lifecycleState: $PropertyDef<'string', 'nullable', 'single'>;
+      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

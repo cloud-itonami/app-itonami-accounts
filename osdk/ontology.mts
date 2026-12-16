@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-accounts under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,24 @@ export const objItonamiAccount = defineObject({
   apiName: "ItonamiAccount",
   displayName: "Itonami Account",
   pluralDisplayName: "Itonami Accounts",
-  description: "A user account registered under the itonami.cloud platform with lifecycle state tracking.",
+  description: "A registered user account in the Itonami identity platform, tracking lifecycle state and linked authentication methods.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     accountHandle: str(),
-    lifecycleState: str(),
-    enrollmentTimestamp: ts(),
-    lastActivityTimestamp: ts(),
-    isMultiFactorEnabled: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    registrationTimestamp: ts(),
+    lastActiveTimestamp: ts(),
+    accountLocked: bool(),
+    enrolmentTier: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,7 +155,7 @@ export const objAuthProviderLink = defineObject({
   apiName: "AuthProviderLink",
   displayName: "Auth Provider Link",
   pluralDisplayName: "Auth Provider Links",
-  description: "A connection between an ItonamiAccount and an external identity provider for federated authentication.",
+  description: "A binding between an Itonami account and an external authentication provider (OAuth, passkey, etc.).",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -117,57 +164,14 @@ export const objAuthProviderLink = defineObject({
     providerName: str(),
     externalSubjectId: str(),
     linkedTimestamp: ts(),
-    isPrimaryProvider: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAuthMethod = defineObject({
-  apiName: "AuthMethod",
-  displayName: "Authentication Method",
-  pluralDisplayName: "Authentication Methods",
-  description: "An individual authentication credential or method associated with an ItonamiAccount.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    methodType: str(),
-    credentialHash: str(),
-    createdTimestamp: ts(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAccountRecoveryRequest = defineObject({
-  apiName: "AccountRecoveryRequest",
-  displayName: "Account Recovery Request",
-  pluralDisplayName: "Account Recovery Requests",
-  description: "A request initiated by a user to recover access to their ItonamiAccount.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    requestReason: str(),
-    submittedTimestamp: ts(),
-    resolvedTimestamp: ts(),
-    isResolved: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    linkActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -177,73 +181,127 @@ export const objSessionRecord = defineObject({
   apiName: "SessionRecord",
   displayName: "Session Record",
   pluralDisplayName: "Session Records",
-  description: "An authenticated session tied to an ItonamiAccount, tracking access events.",
+  description: "An authenticated session issued to an Itonami account, tracking validity and revocation state.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sessionTokenHash: str(),
     issuedTimestamp: ts(),
     expiresTimestamp: ts(),
-    deviceFingerprint: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sessionRevoked: bool(),
+    sessionDurationSeconds: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkHasAuthProviderLink = defineLink({
-  apiName: "hasAuthProviderLink",
+export const objAccountRecoveryRequest = defineObject({
+  apiName: "AccountRecoveryRequest",
+  displayName: "Account Recovery Request",
+  pluralDisplayName: "Account Recovery Requests",
+  description: "A request submitted by a user to recover access to a locked or compromised Itonami account.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    submittedTimestamp: ts(),
+    recoveryStatus: str(),
+    verificationDigest: str(),
+    resolutionTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objAuthMethod = defineObject({
+  apiName: "AuthMethod",
+  displayName: "Auth Method",
+  pluralDisplayName: "Auth Methods",
+  description: "A supported authentication method available to Itonami accounts, governing which providers may be linked.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    methodLabel: str(),
+    methodEnabled: bool(),
+    minVerificationLevel: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkAccountHasProviderLink = defineLink({
+  apiName: "accountHasProviderLink",
   one: {
     object: objItonamiAccount,
     metadata: {
-      apiName: "authProviderLinks",
-      displayName: "authProviderLinks",
-      pluralDisplayName: "authProviderLinks",
+      apiName: "providerLinks",
+      displayName: "providerLinks",
+      pluralDisplayName: "providerLinks",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objAuthProviderLink,
     metadata: {
-      apiName: "account",
-      displayName: "account",
-      pluralDisplayName: "account",
+      apiName: "accountRecord",
+      displayName: "accountRecord",
+      pluralDisplayName: "accountRecord",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkHasAuthMethod = defineLink({
-  apiName: "hasAuthMethod",
+export const linkAccountHasSession = defineLink({
+  apiName: "accountHasSession",
   one: {
     object: objItonamiAccount,
     metadata: {
-      apiName: "authMethods",
-      displayName: "authMethods",
-      pluralDisplayName: "authMethods",
+      apiName: "sessions",
+      displayName: "sessions",
+      pluralDisplayName: "sessions",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objAuthMethod,
+    object: objSessionRecord,
     metadata: {
-      apiName: "account",
-      displayName: "account",
-      pluralDisplayName: "account",
+      apiName: "accountRecord",
+      displayName: "accountRecord",
+      pluralDisplayName: "accountRecord",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkInitiatedRecoveryRequest = defineLink({
-  apiName: "initiatedRecoveryRequest",
+export const linkAccountHasRecoveryRequest = defineLink({
+  apiName: "accountHasRecoveryRequest",
   one: {
     object: objItonamiAccount,
     metadata: {
@@ -256,18 +314,50 @@ export const linkInitiatedRecoveryRequest = defineLink({
   toMany: {
     object: objAccountRecoveryRequest,
     metadata: {
-      apiName: "account",
-      displayName: "account",
-      pluralDisplayName: "account",
+      apiName: "accountRecord",
+      displayName: "accountRecord",
+      pluralDisplayName: "accountRecord",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkProducedSession = defineLink({
-  apiName: "producedSession",
+export const linkProviderLinkUsesAuthMethod = defineLink({
+  apiName: "providerLinkUsesAuthMethod",
   one: {
+    object: objAuthProviderLink,
+    metadata: {
+      apiName: "authMethods",
+      displayName: "authMethods",
+      pluralDisplayName: "authMethods",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAuthMethod,
+    metadata: {
+      apiName: "providerLinkRecord",
+      displayName: "providerLinkRecord",
+      pluralDisplayName: "providerLinkRecord",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkSessionBelongsToAccount = defineLink({
+  apiName: "sessionBelongsToAccount",
+  one: {
+    object: objSessionRecord,
+    metadata: {
+      apiName: "accountRecord",
+      displayName: "accountRecord",
+      pluralDisplayName: "accountRecord",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objItonamiAccount,
     metadata: {
       apiName: "sessions",
@@ -276,52 +366,66 @@ export const linkProducedSession = defineLink({
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objSessionRecord,
-    metadata: {
-      apiName: "account",
-      displayName: "account",
-      pluralDisplayName: "account",
-      visibility: "NORMAL",
-    },
-  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkBelongsToAccount = defineLink({
-  apiName: "belongsToAccount",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiAccountLifecycleToRepositoryAnchor",
   one: {
-    object: objSessionRecord,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "account",
-      displayName: "account",
-      pluralDisplayName: "account",
+      apiName: "itonamiAccountLifecycleGovernedRecords",
+      displayName: "itonamiAccountLifecycleGovernedRecords",
+      pluralDisplayName: "itonamiAccountLifecycleGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objItonamiAccount,
     metadata: {
-      apiName: "sessions",
-      displayName: "sessions",
-      pluralDisplayName: "sessions",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiAccountLifecycleToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiAccountLifecycleDomainItems",
+      displayName: "itonamiAccountLifecycleDomainItems",
+      pluralDisplayName: "itonamiAccountLifecycleDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objItonamiAccount,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterAccount = defineCreateObjectAction({
   objectType: objItonamiAccount,
   apiName: "register-account",
   displayName: "Register Account",
-  description: "Creates a new ItonamiAccount record during enrolment at itonami.cloud/signin/.",
+  description: "Creates a new Itonami account record with initial enrolment tier and locks the account until first verification.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     accountHandle: reqStr(),
-    lifecycleState: reqStr(),
-    enrollmentTimestamp: reqTs(),
+    registrationTimestamp: reqTs(),
+    lastActiveTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -334,7 +438,7 @@ export const actionLinkAuthProvider = defineCreateObjectAction({
   objectType: objAuthProviderLink,
   apiName: "link-auth-provider",
   displayName: "Link Auth Provider",
-  description: "Establishes a new federated identity provider link for an existing account.",
+  description: "Binds an external authentication provider to an existing Itonami account, validating the provider link against the allowed auth methods.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -353,7 +457,7 @@ export const actionUnlinkAuthProvider = defineCreateObjectAction({
   objectType: objAuthProviderLink,
   apiName: "unlink-auth-provider",
   displayName: "Unlink Auth Provider",
-  description: "Removes a federated identity provider link from an account, enforcing minimum-provider constraints.",
+  description: "Deactivates a provider link, ensuring at least one active auth method remains on the account.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -368,17 +472,17 @@ export const actionUnlinkAuthProvider = defineCreateObjectAction({
   },
 });
 
-export const actionSubmitRecoveryRequest = defineCreateObjectAction({
-  objectType: objAccountRecoveryRequest,
-  apiName: "submit-recovery-request",
-  displayName: "Submit Recovery Request",
-  description: "Initiates an account recovery workflow for a locked or compromised account.",
+export const actionRevokeSession = defineCreateObjectAction({
+  objectType: objSessionRecord,
+  apiName: "revoke-session",
+  displayName: "Revoke Session",
+  description: "Marks a session as revoked, immediately invalidating the associated access token.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    requestReason: reqStr(),
-    submittedTimestamp: reqTs(),
-    resolvedTimestamp: reqTs(),
+    issuedTimestamp: reqTs(),
+    expiresTimestamp: reqTs(),
+    sessionRevoked: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -387,17 +491,17 @@ export const actionSubmitRecoveryRequest = defineCreateObjectAction({
   },
 });
 
-export const actionRevokeSession = defineCreateObjectAction({
-  objectType: objSessionRecord,
-  apiName: "revoke-session",
-  displayName: "Revoke Session",
-  description: "Immediately invalidates an active session, forcing re-authentication.",
+export const actionSubmitRecoveryRequest = defineCreateObjectAction({
+  objectType: objAccountRecoveryRequest,
+  apiName: "submit-recovery-request",
+  displayName: "Submit Recovery Request",
+  description: "Submits a new account recovery request with a verification digest for downstream adjudication.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sessionTokenHash: reqStr(),
-    issuedTimestamp: reqTs(),
-    expiresTimestamp: reqTs(),
+    submittedTimestamp: reqTs(),
+    recoveryStatus: reqStr(),
+    verificationDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

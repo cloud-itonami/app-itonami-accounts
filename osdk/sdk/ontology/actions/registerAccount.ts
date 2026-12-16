@@ -17,6 +17,18 @@ export namespace registerAccount {
       nullable: false;
       type: 'string';
     };
+    accountLocked: {
+      displayName: 'AccountLocked';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -29,11 +41,11 @@ export namespace registerAccount {
       nullable: false;
       type: 'boolean';
     };
-    enrollmentTimestamp: {
-      displayName: 'EnrollmentTimestamp';
+    enrolmentTier: {
+      displayName: 'EnrolmentTier';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
     entityId: {
       displayName: 'EntityId';
@@ -53,22 +65,28 @@ export namespace registerAccount {
       nullable: false;
       type: 'string';
     };
-    isMultiFactorEnabled: {
-      displayName: 'IsMultiFactorEnabled';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    lastActivityTimestamp: {
-      displayName: 'LastActivityTimestamp';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    lifecycleState: {
-      displayName: 'LifecycleState';
+    lastActiveTimestamp: {
+      displayName: 'LastActiveTimestamp';
       multiplicity: false;
       nullable: false;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registrationTimestamp: {
+      displayName: 'RegistrationTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,16 +104,20 @@ export namespace registerAccount {
   };
 
   /**
-   * Creates a new ItonamiAccount record during enrolment at itonami.cloud/signin/.
+   * Creates a new Itonami account record with initial enrolment tier and locks the account until first verification.
    */
   export interface Params {
     readonly accountHandle: ActionParam.PrimitiveType<'string'>;
+
+    readonly accountLocked?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly enrollmentTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly enrolmentTier?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -103,11 +125,13 @@ export namespace registerAccount {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isMultiFactorEnabled?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly lastActiveTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly lastActivityTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly lifecycleState: ActionParam.PrimitiveType<'string'>;
+    readonly registrationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace registerAccount {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new ItonamiAccount record during enrolment at itonami.cloud/signin/.
+     * Creates a new Itonami account record with initial enrolment tier and locks the account until first verification.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerAccount.Params,
@@ -132,29 +156,32 @@ export namespace registerAccount {
 }
 
 /**
- * Creates a new ItonamiAccount record during enrolment at itonami.cloud/signin/.
+ * Creates a new Itonami account record with initial enrolment tier and locks the account until first verification.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} accountHandle
+ * @param {ActionParam.PrimitiveType<"boolean">} [accountLocked]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"timestamp">} enrollmentTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [enrolmentTier]
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isMultiFactorEnabled]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastActivityTimestamp]
- * @param {ActionParam.PrimitiveType<"string">} lifecycleState
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastActiveTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} registrationTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerAccount extends ActionDefinition<registerAccount.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerAccount';
-    description: 'Creates a new ItonamiAccount record during enrolment at itonami.cloud/signin/.';
+    description: 'Creates a new Itonami account record with initial enrolment tier and locks the account until first verification.';
     displayName: 'Register Account';
     modifiedEntities: {
       ItonamiAccount: {

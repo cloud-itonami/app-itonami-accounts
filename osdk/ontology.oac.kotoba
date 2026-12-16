@@ -6,103 +6,122 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-accounts")
   (:iri-base "https://itonami.cloud/ns/itonami-account-lifecycle#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :itonami-account-lifecycle/ItonamiAccount
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-account-lifecycle/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-account-lifecycle/entityId)
-    (:required [:itonami-account-lifecycle/entityId :itonami-account-lifecycle/accountHandle :itonami-account-lifecycle/lifecycleState :itonami-account-lifecycle/enrollmentTimestamp :itonami-account-lifecycle/lastActivityTimestamp :itonami-account-lifecycle/isMultiFactorEnabled])
-    (:invariant "lifecycleState == 'deleted' implies count(sessions where isRevoked == false) == 0")
-    (:meaning "Enforces that an ItonamiAccount cannot transition to deleted state while active sessions exist."))
+    (:required [:itonami-account-lifecycle/entityId :itonami-account-lifecycle/accountHandle :itonami-account-lifecycle/registrationTimestamp :itonami-account-lifecycle/lastActiveTimestamp :itonami-account-lifecycle/accountLocked :itonami-account-lifecycle/enrolmentTier])
+    (:invariant "forall s in sessions(a) : s.sessionRevoked == false -> a.accountLocked == false")
+    (:meaning "Enforces that an ItonamiAccount cannot transition to locked state while any SessionRecord is active."))
 
   (class :itonami-account-lifecycle/AuthProviderLink
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-account-lifecycle/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-account-lifecycle/entityId)
-    (:required [:itonami-account-lifecycle/entityId :itonami-account-lifecycle/providerName :itonami-account-lifecycle/externalSubjectId :itonami-account-lifecycle/linkedTimestamp :itonami-account-lifecycle/isPrimaryProvider])
-    (:invariant "count(authMethods) + count(authProviderLinks) >= 1")
-    (:meaning "Ensures an account always retains at least one authentication method."))
-
-  (class :itonami-account-lifecycle/AuthMethod
-    (:extends [:kotoba/Resource])
-    (:implements [:itonami-account-lifecycle/DomainGovernedArtifact])
-    (:primary-key :itonami-account-lifecycle/entityId)
-    (:required [:itonami-account-lifecycle/entityId :itonami-account-lifecycle/methodType :itonami-account-lifecycle/credentialHash :itonami-account-lifecycle/createdTimestamp :itonami-account-lifecycle/isVerified])
-    (:invariant "now() < expiresTimestamp implies isRevoked == false")
-    (:meaning "Guarantees that no session record remains valid past its expiry timestamp."))
-
-  (class :itonami-account-lifecycle/AccountRecoveryRequest
-    (:extends [:kotoba/Resource])
-    (:implements [:itonami-account-lifecycle/DomainGovernedArtifact])
-    (:primary-key :itonami-account-lifecycle/entityId)
-    (:required [:itonami-account-lifecycle/entityId :itonami-account-lifecycle/requestReason :itonami-account-lifecycle/submittedTimestamp :itonami-account-lifecycle/resolvedTimestamp :itonami-account-lifecycle/isResolved])
-    (:invariant "isResolved == false implies (now() - submittedTimestamp) < 72h")
-    (:meaning "Ensures recovery requests are resolved within a bounded time window."))
+    (:required [:itonami-account-lifecycle/entityId :itonami-account-lifecycle/providerName :itonami-account-lifecycle/externalSubjectId :itonami-account-lifecycle/linkedTimestamp :itonami-account-lifecycle/linkActive])
+    (:invariant "forall l1, l2 in providerLinks(a) : l1.externalSubjectId == l2.externalSubjectId -> l1.entityId == l2.entityId")
+    (:meaning "Guarantees no duplicate provider links exist for the same external subject on a single account."))
 
   (class :itonami-account-lifecycle/SessionRecord
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-account-lifecycle/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :itonami-account-lifecycle/entityId)
-    (:required [:itonami-account-lifecycle/entityId :itonami-account-lifecycle/sessionTokenHash :itonami-account-lifecycle/issuedTimestamp :itonami-account-lifecycle/expiresTimestamp :itonami-account-lifecycle/deviceFingerprint])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "An authenticated session tied to an ItonamiAccount, tracking access events."))
+    (:required [:itonami-account-lifecycle/entityId :itonami-account-lifecycle/issuedTimestamp :itonami-account-lifecycle/expiresTimestamp :itonami-account-lifecycle/sessionRevoked :itonami-account-lifecycle/sessionDurationSeconds])
+    (:invariant "forall r in recoveryRequests(a) : r.resolutionTimestamp != null -> r.resolutionTimestamp >= r.submittedTimestamp")
+    (:meaning "Ensures a recovery request is resolved at most once and only after submission."))
 
-  (relation :itonami-account-lifecycle/hasAuthProviderLink
+  (class :itonami-account-lifecycle/AccountRecoveryRequest
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-account-lifecycle/entityId)
+    (:required [:itonami-account-lifecycle/entityId :itonami-account-lifecycle/submittedTimestamp :itonami-account-lifecycle/recoveryStatus :itonami-account-lifecycle/verificationDigest :itonami-account-lifecycle/resolutionTimestamp])
+    (:invariant "forall r in recoveryRequests(a) : r.recoveryStatus == 'pending' -> forall s in sessions(a) : s.issuedTimestamp >= r.submittedTimestamp -> s.")
+    (:meaning "Prevents issuance of new sessions for accounts whose recovery request is pending."))
+
+  (class :itonami-account-lifecycle/AuthMethod
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-account-lifecycle/entityId)
+    (:required [:itonami-account-lifecycle/entityId :itonami-account-lifecycle/methodLabel :itonami-account-lifecycle/methodEnabled :itonami-account-lifecycle/minVerificationLevel])
+    (:invariant "forall l in providerLinks(a) : l.linkActive == true -> exists m in authMethods : m.methodLabel == l.providerName -> m.methodEnabled == true")
+    (:meaning "Blocks provider linking when the required auth method is disabled."))
+
+  (relation :itonami-account-lifecycle/accountHasProviderLink
     (:from :itonami-account-lifecycle/ItonamiAccount)
     (:to :itonami-account-lifecycle/AuthProviderLink)
     (:foreign-key :itonami-account-lifecycle/entityId))
 
-  (relation :itonami-account-lifecycle/hasAuthMethod
-    (:from :itonami-account-lifecycle/ItonamiAccount)
-    (:to :itonami-account-lifecycle/AuthMethod)
-    (:foreign-key :itonami-account-lifecycle/entityId))
-
-  (relation :itonami-account-lifecycle/initiatedRecoveryRequest
-    (:from :itonami-account-lifecycle/ItonamiAccount)
-    (:to :itonami-account-lifecycle/AccountRecoveryRequest)
-    (:foreign-key :itonami-account-lifecycle/entityId))
-
-  (relation :itonami-account-lifecycle/producedSession
+  (relation :itonami-account-lifecycle/accountHasSession
     (:from :itonami-account-lifecycle/ItonamiAccount)
     (:to :itonami-account-lifecycle/SessionRecord)
     (:foreign-key :itonami-account-lifecycle/entityId))
 
-  (relation :itonami-account-lifecycle/belongsToAccount
+  (relation :itonami-account-lifecycle/accountHasRecoveryRequest
+    (:from :itonami-account-lifecycle/ItonamiAccount)
+    (:to :itonami-account-lifecycle/AccountRecoveryRequest)
+    (:foreign-key :itonami-account-lifecycle/entityId))
+
+  (relation :itonami-account-lifecycle/providerLinkUsesAuthMethod
+    (:from :itonami-account-lifecycle/AuthProviderLink)
+    (:to :itonami-account-lifecycle/AuthMethod)
+    (:foreign-key :itonami-account-lifecycle/entityId))
+
+  (relation :itonami-account-lifecycle/sessionBelongsToAccount
     (:from :itonami-account-lifecycle/SessionRecord)
     (:to :itonami-account-lifecycle/ItonamiAccount)
     (:foreign-key :itonami-account-lifecycle/entityId))
+
+  (cross-relation :itonami-account-lifecycle/itonamiAccountLifecycleToRepositoryAnchor
+    (:from :itonami-account-lifecycle/ItonamiAccount)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :itonami-account-lifecycle/repositoryAnchorId))
+
+  (cross-relation :itonami-account-lifecycle/itonamiAccountLifecycleToCanonicalParent
+    (:from :itonami-account-lifecycle/ItonamiAccount)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :itonami-account-lifecycle/canonicalTargetId))
 
   (action :itonami-account-lifecycle/register-account
     (:target :itonami-account-lifecycle/ItonamiAccount)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new ItonamiAccount record during enrolment at itonami.cloud/signin/."))
+    (:meaning "Creates a new Itonami account record with initial enrolment tier and locks the account until first verification."))
 
   (action :itonami-account-lifecycle/link-auth-provider
     (:target :itonami-account-lifecycle/AuthProviderLink)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Establishes a new federated identity provider link for an existing account."))
+    (:meaning "Binds an external authentication provider to an existing Itonami account, validating the provider link against the allowed auth methods."))
 
   (action :itonami-account-lifecycle/unlink-auth-provider
     (:target :itonami-account-lifecycle/AuthProviderLink)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Removes a federated identity provider link from an account, enforcing minimum-provider constraints."))
-
-  (action :itonami-account-lifecycle/submit-recovery-request
-    (:target :itonami-account-lifecycle/AccountRecoveryRequest)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Initiates an account recovery workflow for a locked or compromised account."))
+    (:meaning "Deactivates a provider link, ensuring at least one active auth method remains on the account."))
 
   (action :itonami-account-lifecycle/revoke-session
     (:target :itonami-account-lifecycle/SessionRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Immediately invalidates an active session, forcing re-authentication."))
+    (:meaning "Marks a session as revoked, immediately invalidating the associated access token."))
+
+  (action :itonami-account-lifecycle/submit-recovery-request
+    (:target :itonami-account-lifecycle/AccountRecoveryRequest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submits a new account recovery request with a verification digest for downstream adjudication."))
 
 )

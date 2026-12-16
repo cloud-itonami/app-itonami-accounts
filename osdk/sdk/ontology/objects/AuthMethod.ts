@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ItonamiAccount } from './ItonamiAccount.js';
+import type { AuthProviderLink } from './AuthProviderLink.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,41 +17,37 @@ import type {
 
 export namespace AuthMethod {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'createdTimestamp'
-    | 'credentialHash'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isVerified'
-    | 'methodType'
+    | 'methodEnabled'
+    | 'methodLabel'
+    | 'minVerificationLevel'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly account: $SingleLinkAccessor<ItonamiAccount>;
+    readonly providerLinkRecord: $SingleLinkAccessor<AuthProviderLink>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CreatedTimestamp'
-     */
-    readonly createdTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CredentialHash'
-     */
-    readonly credentialHash: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +75,33 @@ export namespace AuthMethod {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'MethodEnabled'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly methodEnabled: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MethodType'
+     *   display name: 'MethodLabel'
      */
-    readonly methodType: $PropType['string'] | undefined;
+    readonly methodLabel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'MinVerificationLevel'
+     */
+    readonly minVerificationLevel: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,8 +144,8 @@ export interface AuthMethod extends $ObjectTypeDefinition {
     strictProps: AuthMethod.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AuthMethod';
-    description: 'An individual authentication credential or method associated with an ItonamiAccount.';
-    displayName: 'Authentication Method';
+    description: 'A supported authentication method available to Itonami accounts, governing which providers may be linked.';
+    displayName: 'Auth Method';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,13 +153,13 @@ export interface AuthMethod extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      account: $ObjectMetadata.Link<ItonamiAccount, false>;
+      providerLinkRecord: $ObjectMetadata.Link<AuthProviderLink, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,21 +168,15 @@ export interface AuthMethod extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CreatedTimestamp'
-       */
-      createdTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CredentialHash'
-       */
-      credentialHash: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +204,33 @@ export interface AuthMethod extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'MethodEnabled'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      methodEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MethodType'
+       *   display name: 'MethodLabel'
        */
-      methodType: $PropertyDef<'string', 'nullable', 'single'>;
+      methodLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'MinVerificationLevel'
+       */
+      minVerificationLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
