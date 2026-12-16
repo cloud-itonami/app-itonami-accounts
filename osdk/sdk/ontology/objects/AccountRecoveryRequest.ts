@@ -17,23 +17,32 @@ import type {
 
 export namespace AccountRecoveryRequest {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isResolved'
-    | 'requestReason'
-    | 'resolvedTimestamp'
+    | 'ontologyVerificationState'
+    | 'recoveryStatus'
+    | 'repositoryAnchorId'
+    | 'resolutionTimestamp'
     | 'submittedTimestamp'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verificationDigest';
 
   export interface Links {
-    readonly account: $SingleLinkAccessor<ItonamiAccount>;
+    readonly accountRecord: $SingleLinkAccessor<ItonamiAccount>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,21 +76,27 @@ export namespace AccountRecoveryRequest {
     /**
      *   property status: active
      *
-     *   display name: 'IsResolved'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isResolved: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequestReason'
+     *   display name: 'RecoveryStatus'
      */
-    readonly requestReason: $PropType['string'] | undefined;
+    readonly recoveryStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResolvedTimestamp'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly resolvedTimestamp: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResolutionTimestamp'
+     */
+    readonly resolutionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -100,6 +115,12 @@ export namespace AccountRecoveryRequest {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerificationDigest'
+     */
+    readonly verificationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +151,7 @@ export interface AccountRecoveryRequest extends $ObjectTypeDefinition {
     strictProps: AccountRecoveryRequest.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AccountRecoveryRequest';
-    description: 'A request initiated by a user to recover access to their ItonamiAccount.';
+    description: 'A request submitted by a user to recover access to a locked or compromised Itonami account.';
     displayName: 'Account Recovery Request';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,24 @@ export interface AccountRecoveryRequest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      account: $ObjectMetadata.Link<ItonamiAccount, false>;
+      accountRecord: $ObjectMetadata.Link<ItonamiAccount, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,21 +211,27 @@ export interface AccountRecoveryRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsResolved'
+       *   display name: 'OntologyVerificationState'
        */
-      isResolved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequestReason'
+       *   display name: 'RecoveryStatus'
        */
-      requestReason: $PropertyDef<'string', 'nullable', 'single'>;
+      recoveryStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResolvedTimestamp'
+       *   display name: 'RepositoryAnchorId'
        */
-      resolvedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResolutionTimestamp'
+       */
+      resolutionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,6 +250,12 @@ export interface AccountRecoveryRequest extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerificationDigest'
+       */
+      verificationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.AccountRecoveryRequest';
     status: 'ACTIVE';

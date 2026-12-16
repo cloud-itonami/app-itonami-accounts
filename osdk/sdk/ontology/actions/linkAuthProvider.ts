@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace linkAuthProvider {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,8 +53,8 @@ export namespace linkAuthProvider {
       nullable: false;
       type: 'string';
     };
-    isPrimaryProvider: {
-      displayName: 'IsPrimaryProvider';
+    linkActive: {
+      displayName: 'LinkActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
@@ -59,10 +65,22 @@ export namespace linkAuthProvider {
       nullable: false;
       type: 'timestamp';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     providerName: {
       displayName: 'ProviderName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,9 +98,11 @@ export namespace linkAuthProvider {
   };
 
   /**
-   * Establishes a new federated identity provider link for an existing account.
+   * Binds an external authentication provider to an existing Itonami account, validating the provider link against the allowed auth methods.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -95,11 +115,15 @@ export namespace linkAuthProvider {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPrimaryProvider?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly linkActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly linkedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly providerName: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace linkAuthProvider {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Establishes a new federated identity provider link for an existing account.
+     * Binds an external authentication provider to an existing Itonami account, validating the provider link against the allowed auth methods.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: linkAuthProvider.Params,
@@ -124,28 +148,31 @@ export namespace linkAuthProvider {
 }
 
 /**
- * Establishes a new federated identity provider link for an existing account.
+ * Binds an external authentication provider to an existing Itonami account, validating the provider link against the allowed auth methods.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} externalSubjectId
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPrimaryProvider]
+ * @param {ActionParam.PrimitiveType<"boolean">} [linkActive]
  * @param {ActionParam.PrimitiveType<"timestamp">} linkedTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} providerName
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface linkAuthProvider extends ActionDefinition<linkAuthProvider.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'linkAuthProvider';
-    description: 'Establishes a new federated identity provider link for an existing account.';
+    description: 'Binds an external authentication provider to an existing Itonami account, validating the provider link against the allowed auth methods.';
     displayName: 'Link Auth Provider';
     modifiedEntities: {
       AuthProviderLink: {

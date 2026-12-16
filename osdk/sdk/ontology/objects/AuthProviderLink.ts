@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ItonamiAccount } from './ItonamiAccount.js';
+import type { AuthMethod } from './AuthMethod.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +18,33 @@ import type {
 
 export namespace AuthProviderLink {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'externalSubjectId'
     | 'governanceStatus'
-    | 'isPrimaryProvider'
+    | 'linkActive'
     | 'linkedTimestamp'
+    | 'ontologyVerificationState'
     | 'providerName'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly account: $SingleLinkAccessor<ItonamiAccount>;
+    readonly accountRecord: $SingleLinkAccessor<ItonamiAccount>;
+    readonly authMethods: AuthMethod.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,9 +84,9 @@ export namespace AuthProviderLink {
     /**
      *   property status: active
      *
-     *   display name: 'IsPrimaryProvider'
+     *   display name: 'LinkActive'
      */
-    readonly isPrimaryProvider: $PropType['boolean'] | undefined;
+    readonly linkActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +96,21 @@ export namespace AuthProviderLink {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ProviderName'
      */
     readonly providerName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +153,7 @@ export interface AuthProviderLink extends $ObjectTypeDefinition {
     strictProps: AuthProviderLink.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AuthProviderLink';
-    description: 'A connection between an ItonamiAccount and an external identity provider for federated authentication.';
+    description: 'A binding between an Itonami account and an external authentication provider (OAuth, passkey, etc.).';
     displayName: 'Auth Provider Link';
     icon: {
       type: 'blueprint';
@@ -139,18 +162,25 @@ export interface AuthProviderLink extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      account: $ObjectMetadata.Link<ItonamiAccount, false>;
+      accountRecord: $ObjectMetadata.Link<ItonamiAccount, false>;
+      authMethods: $ObjectMetadata.Link<AuthMethod, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,9 +220,9 @@ export interface AuthProviderLink extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPrimaryProvider'
+       *   display name: 'LinkActive'
        */
-      isPrimaryProvider: $PropertyDef<'boolean', 'nullable', 'single'>;
+      linkActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +232,21 @@ export interface AuthProviderLink extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ProviderName'
        */
       providerName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -2,7 +2,7 @@
   "actionTypes": {
     "link-auth-provider": {
       "apiName": "link-auth-provider",
-      "description": "Establishes a new federated identity provider link for an existing account.",
+      "description": "Binds an external authentication provider to an existing Itonami account, validating the provider link against the allowed auth methods.",
       "displayName": "Link Auth Provider",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -109,12 +118,12 @@
             }
           }
         },
-        "isPrimaryProvider": {
+        "linkActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsPrimaryProvider",
+          "displayName": "LinkActive",
           "required": false,
           "typeClasses": []
         },
@@ -127,6 +136,15 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "providerName": {
           "dataType": {
             "type": "string"
@@ -134,6 +152,15 @@
           "description": "",
           "displayName": "ProviderName",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -160,7 +187,7 @@
     },
     "register-account": {
       "apiName": "register-account",
-      "description": "Creates a new ItonamiAccount record during enrolment at itonami.cloud/signin/.",
+      "description": "Creates a new Itonami account record with initial enrolment tier and locks the account until first verification.",
       "displayName": "Register Account",
       "operations": [
         {
@@ -176,6 +203,24 @@
           "description": "",
           "displayName": "AccountHandle",
           "required": true,
+          "typeClasses": []
+        },
+        "accountLocked": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "AccountLocked",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -196,13 +241,13 @@
           "required": true,
           "typeClasses": []
         },
-        "enrollmentTimestamp": {
+        "enrolmentTier": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "EnrollmentTimestamp",
-          "required": true,
+          "displayName": "EnrolmentTier",
+          "required": false,
           "typeClasses": []
         },
         "entityId": {
@@ -276,31 +321,40 @@
             }
           }
         },
-        "isMultiFactorEnabled": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsMultiFactorEnabled",
-          "required": false,
-          "typeClasses": []
-        },
-        "lastActivityTimestamp": {
+        "lastActiveTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastActivityTimestamp",
-          "required": false,
+          "displayName": "LastActiveTimestamp",
+          "required": true,
           "typeClasses": []
         },
-        "lifecycleState": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "LifecycleState",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registrationTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegistrationTimestamp",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -327,7 +381,7 @@
     },
     "revoke-session": {
       "apiName": "revoke-session",
-      "description": "Immediately invalidates an active session, forcing re-authentication.",
+      "description": "Marks a session as revoked, immediately invalidating the associated access token.",
       "displayName": "Revoke Session",
       "operations": [
         {
@@ -336,6 +390,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -343,15 +406,6 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "deviceFingerprint": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DeviceFingerprint",
-          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -452,12 +506,39 @@
           "required": true,
           "typeClasses": []
         },
-        "sessionTokenHash": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SessionTokenHash",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sessionDurationSeconds": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "SessionDurationSeconds",
+          "required": false,
+          "typeClasses": []
+        },
+        "sessionRevoked": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "SessionRevoked",
           "required": true,
           "typeClasses": []
         },
@@ -485,7 +566,7 @@
     },
     "submit-recovery-request": {
       "apiName": "submit-recovery-request",
-      "description": "Initiates an account recovery workflow for a locked or compromised account.",
+      "description": "Submits a new account recovery request with a verification digest for downstream adjudication.",
       "displayName": "Submit Recovery Request",
       "operations": [
         {
@@ -494,6 +575,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -583,31 +673,40 @@
             }
           }
         },
-        "isResolved": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsResolved",
-          "required": false,
-          "typeClasses": []
-        },
-        "requestReason": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RequestReason",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "recoveryStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RecoveryStatus",
           "required": true,
           "typeClasses": []
         },
-        "resolvedTimestamp": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "resolutionTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "ResolvedTimestamp",
-          "required": true,
+          "displayName": "ResolutionTimestamp",
+          "required": false,
           "typeClasses": []
         },
         "submittedTimestamp": {
@@ -636,6 +735,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "verificationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "VerificationDigest",
+          "required": true,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.submit-recovery-request",
@@ -643,7 +751,7 @@
     },
     "unlink-auth-provider": {
       "apiName": "unlink-auth-provider",
-      "description": "Removes a federated identity provider link from an account, enforcing minimum-provider constraints.",
+      "description": "Deactivates a provider link, ensuring at least one active auth method remains on the account.",
       "displayName": "Unlink Auth Provider",
       "operations": [
         {
@@ -652,6 +760,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -750,12 +867,12 @@
             }
           }
         },
-        "isPrimaryProvider": {
+        "linkActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsPrimaryProvider",
+          "displayName": "LinkActive",
           "required": false,
           "typeClasses": []
         },
@@ -768,6 +885,15 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "providerName": {
           "dataType": {
             "type": "string"
@@ -775,6 +901,15 @@
           "description": "",
           "displayName": "ProviderName",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -802,117 +937,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-accounts under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AccountRecoveryRequest": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -921,11 +1048,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "account",
+          "apiName": "accountRecord",
           "cardinality": "ONE",
-          "displayName": "account",
+          "displayName": "accountRecord",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ItonamiAccount.initiated-recovery-request.AccountRecoveryRequest",
+          "linkTypeRid": "ri.ItonamiAccount.account-has-recovery-request.AccountRecoveryRequest",
           "objectTypeApiName": "ItonamiAccount",
           "status": "ACTIVE"
         }
@@ -934,7 +1061,7 @@
         "aliases": [],
         "apiName": "AccountRecoveryRequest",
         "datasources": [],
-        "description": "A request initiated by a user to recover access to their ItonamiAccount.",
+        "description": "A request submitted by a user to recover access to a locked or compromised Itonami account.",
         "displayName": "Account Recovery Request",
         "icon": {
           "color": "#2D72D2",
@@ -944,6 +1071,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AccountRecoveryRequest.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1004,36 +1143,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isResolved": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsResolved",
-            "rid": "ri.AccountRecoveryRequest.isResolved",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "requestReason": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RequestReason",
-            "rid": "ri.AccountRecoveryRequest.requestReason",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AccountRecoveryRequest.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "resolvedTimestamp": {
+          "recoveryStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RecoveryStatus",
+            "rid": "ri.AccountRecoveryRequest.recoveryStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AccountRecoveryRequest.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "resolutionTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "ResolvedTimestamp",
-            "rid": "ri.AccountRecoveryRequest.resolvedTimestamp",
+            "displayName": "ResolutionTimestamp",
+            "rid": "ri.AccountRecoveryRequest.resolutionTimestamp",
             "status": {
               "type": "active"
             },
@@ -1075,6 +1226,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "verificationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "VerificationDigest",
+            "rid": "ri.AccountRecoveryRequest.verificationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.AccountRecoveryRequest",
@@ -1086,7 +1249,7 @@
     "AuthMethod": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1095,12 +1258,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "account",
+          "apiName": "providerLinkRecord",
           "cardinality": "ONE",
-          "displayName": "account",
+          "displayName": "providerLinkRecord",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ItonamiAccount.has-auth-method.AuthMethod",
-          "objectTypeApiName": "ItonamiAccount",
+          "linkTypeRid": "ri.AuthProviderLink.provider-link-uses-auth-method.AuthMethod",
+          "objectTypeApiName": "AuthProviderLink",
           "status": "ACTIVE"
         }
       ],
@@ -1108,8 +1271,8 @@
         "aliases": [],
         "apiName": "AuthMethod",
         "datasources": [],
-        "description": "An individual authentication credential or method associated with an ItonamiAccount.",
-        "displayName": "Authentication Method",
+        "description": "A supported authentication method available to Itonami accounts, governing which providers may be linked.",
+        "displayName": "Auth Method",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1118,36 +1281,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AuthMethod.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.AuthMethod.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "createdTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "CreatedTimestamp",
-            "rid": "ri.AuthMethod.createdTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "credentialHash": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CredentialHash",
-            "rid": "ri.AuthMethod.credentialHash",
             "status": {
               "type": "active"
             },
@@ -1202,24 +1353,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isVerified": {
+          "methodEnabled": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsVerified",
-            "rid": "ri.AuthMethod.isVerified",
+            "displayName": "MethodEnabled",
+            "rid": "ri.AuthMethod.methodEnabled",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "methodType": {
+          "methodLabel": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MethodType",
-            "rid": "ri.AuthMethod.methodType",
+            "displayName": "MethodLabel",
+            "rid": "ri.AuthMethod.methodLabel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "minVerificationLevel": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "MinVerificationLevel",
+            "rid": "ri.AuthMethod.minVerificationLevel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AuthMethod.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AuthMethod.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1260,7 +1447,7 @@
     "AuthProviderLink": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1269,12 +1456,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "account",
+          "apiName": "accountRecord",
           "cardinality": "ONE",
-          "displayName": "account",
+          "displayName": "accountRecord",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ItonamiAccount.has-auth-provider-link.AuthProviderLink",
+          "linkTypeRid": "ri.ItonamiAccount.account-has-provider-link.AuthProviderLink",
           "objectTypeApiName": "ItonamiAccount",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "authMethods",
+          "cardinality": "MANY",
+          "displayName": "authMethods",
+          "linkTypeRid": "ri.AuthProviderLink.provider-link-uses-auth-method.AuthMethod",
+          "objectTypeApiName": "AuthMethod",
           "status": "ACTIVE"
         }
       ],
@@ -1282,7 +1477,7 @@
         "aliases": [],
         "apiName": "AuthProviderLink",
         "datasources": [],
-        "description": "A connection between an ItonamiAccount and an external identity provider for federated authentication.",
+        "description": "A binding between an Itonami account and an external authentication provider (OAuth, passkey, etc.).",
         "displayName": "Auth Provider Link",
         "icon": {
           "color": "#2D72D2",
@@ -1292,6 +1487,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AuthProviderLink.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1364,12 +1571,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPrimaryProvider": {
+          "linkActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsPrimaryProvider",
-            "rid": "ri.AuthProviderLink.isPrimaryProvider",
+            "displayName": "LinkActive",
+            "rid": "ri.AuthProviderLink.linkActive",
             "status": {
               "type": "active"
             },
@@ -1388,12 +1595,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AuthProviderLink.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "providerName": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ProviderName",
             "rid": "ri.AuthProviderLink.providerName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AuthProviderLink.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1434,7 +1665,7 @@
     "ItonamiAccount": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1443,35 +1674,27 @@
       },
       "linkTypes": [
         {
-          "apiName": "authProviderLinks",
+          "apiName": "providerLinks",
           "cardinality": "MANY",
-          "displayName": "authProviderLinks",
-          "linkTypeRid": "ri.ItonamiAccount.has-auth-provider-link.AuthProviderLink",
+          "displayName": "providerLinks",
+          "linkTypeRid": "ri.ItonamiAccount.account-has-provider-link.AuthProviderLink",
           "objectTypeApiName": "AuthProviderLink",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "authMethods",
-          "cardinality": "MANY",
-          "displayName": "authMethods",
-          "linkTypeRid": "ri.ItonamiAccount.has-auth-method.AuthMethod",
-          "objectTypeApiName": "AuthMethod",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "recoveryRequests",
-          "cardinality": "MANY",
-          "displayName": "recoveryRequests",
-          "linkTypeRid": "ri.ItonamiAccount.initiated-recovery-request.AccountRecoveryRequest",
-          "objectTypeApiName": "AccountRecoveryRequest",
           "status": "ACTIVE"
         },
         {
           "apiName": "sessions",
           "cardinality": "MANY",
           "displayName": "sessions",
-          "linkTypeRid": "ri.ItonamiAccount.produced-session.SessionRecord",
+          "linkTypeRid": "ri.ItonamiAccount.account-has-session.SessionRecord",
           "objectTypeApiName": "SessionRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "recoveryRequests",
+          "cardinality": "MANY",
+          "displayName": "recoveryRequests",
+          "linkTypeRid": "ri.ItonamiAccount.account-has-recovery-request.AccountRecoveryRequest",
+          "objectTypeApiName": "AccountRecoveryRequest",
           "status": "ACTIVE"
         },
         {
@@ -1479,8 +1702,26 @@
           "cardinality": "ONE",
           "displayName": "sessions",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SessionRecord.belongs-to-account.ItonamiAccount",
+          "linkTypeRid": "ri.SessionRecord.session-belongs-to-account.ItonamiAccount",
           "objectTypeApiName": "SessionRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-account-lifecycle-to-repository-anchor.ItonamiAccount",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-account-lifecycle-to-canonical-parent.ItonamiAccount",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1488,7 +1729,7 @@
         "aliases": [],
         "apiName": "ItonamiAccount",
         "datasources": [],
-        "description": "A user account registered under the itonami.cloud platform with lifecycle state tracking.",
+        "description": "A registered user account in the Itonami identity platform, tracking lifecycle state and linked authentication methods.",
         "displayName": "Itonami Account",
         "icon": {
           "color": "#2D72D2",
@@ -1504,6 +1745,30 @@
             },
             "displayName": "AccountHandle",
             "rid": "ri.ItonamiAccount.accountHandle",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "accountLocked": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "AccountLocked",
+            "rid": "ri.ItonamiAccount.accountLocked",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ItonamiAccount.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1534,12 +1799,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "enrollmentTimestamp": {
+          "enrolmentTier": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "EnrollmentTimestamp",
-            "rid": "ri.ItonamiAccount.enrollmentTimestamp",
+            "displayName": "EnrolmentTier",
+            "rid": "ri.ItonamiAccount.enrolmentTier",
             "status": {
               "type": "active"
             },
@@ -1582,36 +1847,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isMultiFactorEnabled": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsMultiFactorEnabled",
-            "rid": "ri.ItonamiAccount.isMultiFactorEnabled",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastActivityTimestamp": {
+          "lastActiveTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastActivityTimestamp",
-            "rid": "ri.ItonamiAccount.lastActivityTimestamp",
+            "displayName": "LastActiveTimestamp",
+            "rid": "ri.ItonamiAccount.lastActiveTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lifecycleState": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "LifecycleState",
-            "rid": "ri.ItonamiAccount.lifecycleState",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ItonamiAccount.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registrationTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegistrationTimestamp",
+            "rid": "ri.ItonamiAccount.registrationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ItonamiAccount.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1652,7 +1929,7 @@
     "SessionRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1661,19 +1938,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "account",
+          "apiName": "accountRecord",
           "cardinality": "ONE",
-          "displayName": "account",
+          "displayName": "accountRecord",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ItonamiAccount.produced-session.SessionRecord",
+          "linkTypeRid": "ri.ItonamiAccount.account-has-session.SessionRecord",
           "objectTypeApiName": "ItonamiAccount",
           "status": "ACTIVE"
         },
         {
-          "apiName": "account",
+          "apiName": "accountRecord",
           "cardinality": "MANY",
-          "displayName": "account",
-          "linkTypeRid": "ri.SessionRecord.belongs-to-account.ItonamiAccount",
+          "displayName": "accountRecord",
+          "linkTypeRid": "ri.SessionRecord.session-belongs-to-account.ItonamiAccount",
           "objectTypeApiName": "ItonamiAccount",
           "status": "ACTIVE"
         }
@@ -1682,7 +1959,7 @@
         "aliases": [],
         "apiName": "SessionRecord",
         "datasources": [],
-        "description": "An authenticated session tied to an ItonamiAccount, tracking access events.",
+        "description": "An authenticated session issued to an Itonami account, tracking validity and revocation state.",
         "displayName": "Session Record",
         "icon": {
           "color": "#2D72D2",
@@ -1692,24 +1969,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.SessionRecord.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SessionRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "deviceFingerprint": {
+          "createdAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DeviceFingerprint",
-            "rid": "ri.SessionRecord.deviceFingerprint",
+            "displayName": "CreatedAt",
+            "rid": "ri.SessionRecord.createdAt",
             "status": {
               "type": "active"
             },
@@ -1788,12 +2065,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sessionTokenHash": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SessionTokenHash",
-            "rid": "ri.SessionRecord.sessionTokenHash",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SessionRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SessionRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sessionDurationSeconds": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "SessionDurationSeconds",
+            "rid": "ri.SessionRecord.sessionDurationSeconds",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sessionRevoked": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "SessionRevoked",
+            "rid": "ri.SessionRecord.sessionRevoked",
             "status": {
               "type": "active"
             },
@@ -1830,54 +2143,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiAccountLifecycleGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "itonamiAccountLifecycleGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-account-lifecycle-to-repository-anchor.ItonamiAccount",
+          "objectTypeApiName": "ItonamiAccount",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiAccountLifecycleDomainItems",
+          "cardinality": "MANY",
+          "displayName": "itonamiAccountLifecycleDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-account-lifecycle-to-canonical-parent.ItonamiAccount",
+          "objectTypeApiName": "ItonamiAccount",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiAccounts",
-    "description": "Ontology for managing user account lifecycle, authentication methods, and provider link/unlink operations within the itonami.cloud platform.",
-    "displayName": "Itonami Account Lifecycle Ontology",
+    "description": "Ontology for Itonami account registration, authentication-provider linking, session management, and account recovery workflows.",
+    "displayName": "Itonami Account Lifecycle",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-accounts-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
